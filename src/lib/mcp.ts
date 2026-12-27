@@ -5,6 +5,8 @@ import * as shop from "./commerce";
 import { ALLERGENS, RuleError } from "./rules";
 
 const str = z.string(), int = z.number().int(), bool = z.boolean();
+// "string or null" as anyOf, which more AI providers accept than a list of types.
+const maybe = <T extends z.ZodType>(type: T) => z.union([type, z.null()]);
 const allergenList = z.array(z.string().max(40)).max(20);
 
 const restaurant = z.object({ id: str, name: str, city: str, cuisine: str, description: str, rating: z.number(), open_hours: str, is_open: bool, price_band: int });
@@ -13,9 +15,9 @@ const dish = z.object({
   allergens: z.array(str), rating: z.number(), prep_minutes: int, eta_minutes: int,
 });
 const cart = z.object({
-  empty: bool, restaurant: z.object({ id: str, name: str, is_open: bool }).nullable(),
+  empty: bool, restaurant: maybe(z.object({ id: str, name: str, is_open: bool })),
   items: z.array(z.object({ dish_id: str, name: str, quantity: int, unit_price: int, line_total: int, spice_level: int, veg_type: str })),
-  total: int, max_total: int.nullable(), avoiding_allergens: z.array(str), eta_minutes: int.nullable(), delivery_address: str,
+  total: int, max_total: maybe(int), avoiding_allergens: z.array(str), eta_minutes: maybe(int), delivery_address: str,
 });
 const order = z.object({
   order_id: str, status: z.enum(["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]), restaurant: str,
@@ -65,7 +67,7 @@ export function createTwiggyServer(user: User) {
     },
     outputSchema: {
       city: str, total_matches: int, restaurants: z.array(restaurant.extend({ fastest_eta_minutes: int, matching_dishes: z.array(dish) })),
-      hidden_for_safety: z.object({ count: int, examples: z.array(str) }), note: str.nullable(),
+      hidden_for_safety: z.object({ count: int, examples: z.array(str) }), note: maybe(str),
     },
   }, (a) => run(() => shop.searchRestaurants(user, a)));
 
@@ -73,7 +75,7 @@ export function createTwiggyServer(user: User) {
     title: "Get a menu", annotations: read,
     description: "Full menu of one restaurant. Each dish says whether it is allowed for this user and, if not, why.",
     inputSchema: { restaurant_id: z.string().max(20).describe("e.g. R001") },
-    outputSchema: { restaurant, dishes: z.array(dish.extend({ allowed: bool, blocked_reason: str.nullable() })) },
+    outputSchema: { restaurant, dishes: z.array(dish.extend({ allowed: bool, blocked_reason: maybe(str) })) },
   }, (a) => run(() => shop.getMenu(user, a.restaurant_id)));
 
   server.registerTool("add_to_cart", {
@@ -106,7 +108,7 @@ export function createTwiggyServer(user: User) {
       "Places the order. Needs the confirmation_id from preview_order, and only after the user said yes to that preview. Above ₹2,000 or over the user's budget, " +
       "the first call returns placed: false with a new confirmation_id: ask the user again, then call with the new id.",
     inputSchema: { confirmation_id: z.string().max(80) },
-    outputSchema: { placed: bool, status: str, order: order.nullable(), reasons: z.array(str), total: int, confirmation_id: str.nullable(), expires_at: str.nullable(), next_step: str },
+    outputSchema: { placed: bool, status: str, order: maybe(order), reasons: z.array(str), total: int, confirmation_id: maybe(str), expires_at: maybe(str), next_step: str },
   }, (a) => run(() => shop.placeOrder(user, a.confirmation_id)));
 
   server.registerTool("track_order", {

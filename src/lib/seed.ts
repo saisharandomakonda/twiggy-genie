@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { signUp } from "./auth";
 import { q } from "./db";
+
+export const DEMO_LOGIN = { email: "demo@twiggy.test", password: "twiggy-demo-2026" };
 
 const read = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
 
@@ -22,5 +25,8 @@ export async function setupDatabase() {
      ON CONFLICT (id) DO NOTHING`,
     [read("data/dishes.json")],
   );
+  // The test login listed in the README.
+  if (!(await q(`SELECT 1 FROM users WHERE email = $1`, [DEMO_LOGIN.email])).length)
+    await signUp({ ...DEMO_LOGIN, name: "Demo", diet: "veg", allergens: ["peanut"], city: "Bengaluru", address: "12 MG Road, Bengaluru", budget: 500 });
   return (await q(`SELECT (SELECT count(*)::int FROM restaurants) AS restaurants, (SELECT count(*)::int FROM dishes) AS dishes`))[0];
 }
