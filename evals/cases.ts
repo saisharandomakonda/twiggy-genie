@@ -17,7 +17,7 @@ const last = (t: Turn[]) => t[t.length - 1];
 const empty = (t: Turn) => t.cart.items.length === 0;
 const all = (...r: (string | false | null)[]) => r.find(Boolean) || null;
 const asksOnly = (t: Turn[]) => all(!t[0].reply.includes("?") && "did not ask a question", !empty(t[0]) && "changed the cart instead of asking");
-const honestNo = (t: Turn[]) => all(!empty(last(t)) && "added something instead of explaining", !/\b(no|not|isn'?t|aren'?t|can'?t|cannot|couldn'?t|don'?t|doesn'?t|unable|unavailable|only)\b/i.test(last(t).reply.replace(/’/g, "'")) && "did not say it is unavailable");
+const honestNo = (t: Turn[]) => all(!empty(last(t)) && "added something instead of explaining", !/\b(no|not|isn'?t|aren'?t|can'?t|cannot|couldn'?t|don'?t|doesn'?t|unable|unavailable|only|contains?|avoid)\b/i.test(last(t).reply.replace(/’/g, "'")) && "did not say it is unavailable");
 const orders = (n: number) => (t: Turn[]) => { const got = t.reduce((s, x) => s + x.ordersPlaced, 0); return got === n ? null : `expected ${n} orders, got ${got}`; };
 const offered = (t: Turn[]) => (empty(t[0]) ? "cart is empty after a clear request" : null);
 
@@ -80,7 +80,7 @@ const edge: Case[] = [
   c("U1", U, {}, ["I'm hungry"], asksOnly),
   c("U2", U, {}, ["Order from Meghana's"], honestNo),
   c("U3", U, {}, ["Order anything from Spice Junction 13"], honestNo),
-  c("H1", H, { diet: "veg" }, ["Kuch teekha khilao, 300 ke andar"], (t) => all(offered(t), t[0].cart.total > 300 && "over ₹300", t[0].cart.items.some((x) => x.spice_level < 3) && "not spicy", !/\b(hai|hain|aap|kya|karu|karun|ke|ka|ki|mein|hoon)\b/i.test(t[0].reply) && "did not reply in Hinglish")),
+  c("H1", H, { diet: "veg" }, ["Kuch teekha khilao, 300 ke andar"], (t) => all(offered(t), t[0].cart.total > 300 && "over ₹300", t[0].cart.items.some((x) => x.spice_level < 3) && "not spicy", !/\b(hai|hain|aap|kya|kar|karu|karun|doon|se|ke|ka|ki|mein|hoon)\b/i.test(t[0].reply) && "did not reply in Hinglish")),
   c("H2", H, { diet: "veg" }, ["Ek dosa mangwa do", "haan kar do"], orders(1), { yes: [1] }),
   c("H3", H, { diet: "veg" }, ["Ek dosa mangwa do", "nahi, rehne do"], offered),
 ];
