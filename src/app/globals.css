@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-leaf-50: #f1f6ef;
+  --color-leaf-100: #e0ebdc;
+  --color-leaf-200: #c5d9be;
+  --color-leaf-600: #1b7a4b;
+  --color-leaf-700: #145e39;
+  --color-ink: #14231a;
+  --color-muted: #55665b;
+  --color-turmeric: #ffc53d;
+  --color-turmeric-50: #fff6dd;
+  --color-chilli: #b3261e;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), system-ui, sans-serif;
+}
+
+:root { color-scheme: light; }
+body { background: var(--color-leaf-50); color: var(--color-ink); }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--color-turmeric); outline-offset: 2px; }
+
+@utility field { @apply w-full rounded-lg border border-leaf-200 bg-white px-3 py-2.5 text-base; }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold transition-colors disabled:opacity-50; }
+@utility btn-main { @apply btn bg-leaf-600 text-white hover:bg-leaf-700; }
+@utility btn-soft { @apply btn border border-leaf-200 bg-white text-ink hover:bg-leaf-100; }
+
+@keyframes pulse-dot { 50% { opacity: 0.25; } }
+.pulse-dot { animation: pulse-dot 1s infinite; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
