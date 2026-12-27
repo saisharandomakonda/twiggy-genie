@@ -23,7 +23,7 @@ export function Auth({ onDone }: { onDone: () => void }) {
 
   return (
     <main className="mx-auto grid min-h-dvh max-w-6xl content-center gap-10 px-5 py-10 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-16">
-      <section className="self-center">
+      <section className="self-start lg:sticky lg:top-10 lg:pt-16">
         <p className="font-display text-xl font-bold text-leaf-600">Twiggy Genie</p>
         <h1 className="mt-6 max-w-[14ch] font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-balance sm:text-6xl">Say what you feel like eating.</h1>
         <p className="mt-5 max-w-md text-lg text-muted">Genie finds it, checks it against your diet and allergies, and orders only after you say yes.</p>

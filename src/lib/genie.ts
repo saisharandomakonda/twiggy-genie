@@ -80,7 +80,7 @@ async function loadHistory(userId: string): Promise<Item[]> {
 
 export async function* runGenie(user: User, message: string): AsyncGenerator<GenieEvent> {
   const started = Date.now();
-  const openai = new OpenAI();
+  const openai = new OpenAI({ maxRetries: 6 }); // waits and retries when the account hits its per-minute limit
   const [{ client, tools }, history] = await Promise.all([connect(user), loadHistory(user.id)]);
   const turn: Item[] = [{ role: "user", content: message }];
   const issuedThisTurn = new Set<string>(); // confirmation ids the user has not seen yet
